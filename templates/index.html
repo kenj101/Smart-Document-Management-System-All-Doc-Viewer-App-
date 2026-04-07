@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Document Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Same CSS as before, but I'll keep it concise */
+        *{box-sizing:border-box;margin:0;padding:0;}
+        :root{
+          --bg:#F7F6F3;--surface:#FFFFFF;--border:#E5E3DD;
+          --text1:#1C1B19;--text2:#5C5A54;--text3:#9C9A92;
+          --accent:#2D5BE3;--accent-soft:#EBF0FD;
+          --green:#1A7A4A;--green-soft:#E6F4EC;
+          --amber:#A06B00;--amber-soft:#FDF3DC;
+          --red:#C0392B;--red-soft:#FCECEA;
+          --tag1:#E8EDFB;--tag1t:#2D4BA0;
+          --tag2:#E6F4EC;--tag2t:#1A5C38;
+          --tag3:#FDF0E6;--tag3t:#8C4800;
+          --ff:'Poppins',sans-serif;--fm:'Poppins',sans-serif;
+        }
+        body{font-family:var(--ff);background:var(--bg);color:var(--text1);font-size:14px;line-height:1.5;}
+        .shell{display:flex;height:100vh;overflow:hidden;border-radius:14px;border:1px solid var(--border);box-shadow:0 2px 24px rgba(0,0,0,.08);}
+        .sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+        .sidebar-logo{padding:20px 18px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);}
+        .logo-mark{width:30px;height:30px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+        .logo-mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;}
+        .logo-name{font-size:13px;font-weight:600;color:var(--text1);letter-spacing:-.2px;line-height:1.2;}
+        .logo-name span{display:block;font-size:10px;font-weight:400;color:var(--text3);}
+        .sidebar-nav{padding:12px 10px;flex:1;}
+        .nav-section{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;padding:6px 8px 4px;}
+        .nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--text2);font-size:13px;margin-bottom:1px;}
+        .nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:500;}
+        .nav-item:hover:not(.active){background:var(--bg);}
+        .nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.7;}
+        .nav-item.active .nav-icon{opacity:1;}
+        .sidebar-storage{padding:14px 14px;border-top:1px solid var(--border);}
+        .storage-label{font-size:11px;color:var(--text3);margin-bottom:6px;display:flex;justify-content:space-between;}
+        .storage-bar{height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+        .storage-fill{height:100%;width:62%;background:var(--accent);border-radius:3px;}
+        .main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+        .topbar{height:56px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;padding:0 20px;gap:12px;}
+        .topbar-title{font-size:15px;font-weight:500;color:var(--text1);flex:1;}
+        .search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;width:240px;}
+        .search-box input{border:none;background:transparent;font-size:13px;color:var(--text1);outline:none;width:100%;font-family:var(--ff);}
+        .search-box input::placeholder{color:var(--text3);}
+        .btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--ff);}
+        .btn-primary{background:var(--accent);color:#fff;}
+        .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border);}
+        .content{flex:1;overflow-y:auto;padding:20px;}
+        .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+        .section-header h2{font-size:14px;font-weight:500;color:var(--text1);}
+        .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px;}
+        .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+        .stat-num{font-size:22px;font-weight:600;color:var(--text1);line-height:1;}
+        .stat-label{font-size:11px;color:var(--text3);margin-top:4px;}
+        .stat-delta{font-size:11px;color:var(--green);margin-top:3px;font-weight:500;}
+        .doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
+        .doc-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:border-color .15s;}
+        .doc-card:hover{border-color:var(--accent);}
+        .doc-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+        .file-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:var(--fm);}
+        .icon-pdf{background:#FCECEA;color:#C0392B;}
+        .icon-docx{background:#EBF0FD;color:#2D5BE3;}
+        .icon-txt{background:#E6F4EC;color:#1A7A4A;}
+        .icon-xlsx{background:#FDF0E6;color:#8C4800;}
+        .doc-menu{width:20px;height:20px;color:var(--text3);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+        .dot{width:3px;height:3px;background:currentColor;border-radius:50%;}
+        .doc-name{font-size:13px;font-weight:500;color:var(--text1);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .doc-meta{font-size:11px;color:var(--text3);}
+        .doc-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+        .tag{font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;}
+        .tag-blue{background:var(--tag1);color:var(--tag1t);}
+        .tag-green{background:var(--tag2);color:var(--tag2t);}
+        .tag-amber{background:var(--tag3);color:var(--tag3t);}
+        .activity-list{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+        .activity-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);}
+        .activity-item:last-child{border-bottom:none;}
+        .activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+        .dot-blue{background:var(--accent);}
+        .dot-green{background:var(--green);}
+        .dot-amber{background:var(--amber);}
+        .activity-text{font-size:12px;color:var(--text2);flex:1;}
+        .activity-text strong{color:var(--text1);font-weight:500;}
+        .activity-time{font-size:11px;color:var(--text3);}
+        .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:22px;}
+        .qa-btn{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;}
+        .qa-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+        .qa-label{font-size:12px;font-weight:500;color:var(--text2);}
+        .qa-desc{font-size:11px;color:var(--text3);}
+        .filters-row{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        .filter-label{font-size:12px;color:var(--text3);font-weight:500;margin-right:2px;}
+        .chip{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;}
+        .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:500;}
+        .chip-group{display:flex;gap:6px;}
+        .divider{width:1px;height:20px;background:var(--border);margin:0 4px;}
+        select{font-size:12px;color:var(--text2);border:1px solid var(--border);border-radius:7px;padding:5px 10px;background:var(--surface);font-family:var(--ff);cursor:pointer;outline:none;}
+        .body{padding:16px 20px;}
+        .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+        .doc-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+        .doc-card:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,91,227,.06);}
+        .doc-thumb{height:90px;display:flex;align-items:center;justify-content:center;font-size:28px;font-family:var(--fm);font-weight:600;border-bottom:1px solid var(--border);}
+        .thumb-pdf{background:#FCECEA;color:#C0392B;}
+        .thumb-docx{background:#EBF0FD;color:#2D5BE3;}
+        .thumb-txt{background:#E6F4EC;color:#1A7A4A;}
+        .thumb-xlsx{background:#FDF0E6;color:#8C4800;}
+        .doc-body{padding:10px 12px;}
+        .doc-size{font-size:11px;color:var(--text3);}
+        .doc-footer{padding:8px 12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+        .tag{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;}
+        .tag-blue{background:#EBF0FD;color:#2D4BA0;}
+        .tag-green{background:#E6F4EC;color:#1A5C38;}
+        .tag-amber{background:#FDF0E6;color:#8C4800;}
+        .tag-gray{background:#F1EFE8;color:#5C5A54;}
+        .doc-actions{display:flex;gap:6px;}
+        .icon-btn{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:5px;color:var(--text3);}
+        .icon-btn:hover{background:var(--bg);color:var(--text1);}
+        .viewer{display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,.07);background:var(--surface);}
+        .viewer-topbar{height:48px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;background:var(--surface);}
+        .file-badge{display:flex;align-items:center;gap:7px;background:#FCECEA;border-radius:7px;padding:5px 11px;}
+        .file-badge-type{font-size:10px;font-weight:700;color:#C0392B;font-family:var(--fm);}
+        .file-badge-name{font-size:12px;color:#8B2A1E;font-weight:500;}
+        .viewer-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+        .action-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-family:var(--ff);}
+        .action-btn.convert{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+        .zoom-ctrl{display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:4px 8px;}
+        .zoom-btn{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;color:var(--text2);border-radius:4px;}
+        .zoom-btn:hover{background:var(--border);}
+        .zoom-val{font-size:12px;color:var(--text2);min-width:36px;text-align:center;font-family:var(--fm);}
+        .viewer-body{display:flex;flex:1;}
+        .doc-area{flex:1;background:#6B7280;display:flex;flex-direction:column;align-items:center;padding:20px;gap:16px;overflow-y:auto;min-height:400px;}
+        .doc-page{background:white;width:340px;min-height:440px;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.25);padding:32px 36px;position:relative;}
+        .page-content-lines{display:flex;flex-direction:column;gap:8px;}
+        .line{height:8px;border-radius:3px;background:#E5E3DD;}
+        .line.dark{background:#C8C5BD;}
+        .line.short{width:60%;}
+        .line.med{width:80%;}
+        .line.heading{height:14px;background:#A8A5A0;width:70%;margin-bottom:4px;}
+        .line.subhead{height:10px;background:#B8B5B0;width:55%;}
+        .highlight{background:#FEF3C7;border-radius:2px;padding:0 2px;font-size:12px;font-family:var(--fm);display:inline-block;}
+        .page-num{position:absolute;bottom:12px;right:16px;font-size:10px;color:#9C9A92;font-family:var(--fm);}
+        .nav-bar{background:#F7F6F3;border-top:1px solid #D1CEC7;width:340px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-radius:0 0 4px 4px;}
+        .nav-btn{padding:4px 10px;border-radius:5px;font-size:11px;border:1px solid #D1CEC7;background:white;color:#5C5A54;cursor:pointer;font-family:var(--ff);}
+        .nav-info{font-size:11px;color:#9C9A92;font-family:var(--fm);}
+        .analysis-panel{width:260px;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;}
+        .panel-tabs{display:flex;border-bottom:1px solid var(--border);}
+        .p-tab{flex:1;padding:11px 0;text-align:center;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+        .p-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+        .panel-body{padding:14px;flex:1;overflow-y:auto;}
+        .panel-section{margin-bottom:16px;}
+        .panel-section h4{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;}
+        .meta-row{display:flex;justify-content:space-between;margin-bottom:5px;}
+        .meta-key{font-size:11px;color:var(--text3);}
+        .meta-val{font-size:11px;color:var(--text1);font-weight:500;}
+        .summary-box{background:var(--bg);border-radius:8px;padding:11px;font-size:12px;color:var(--text2);line-height:1.6;}
+        .keywords-list{display:flex;flex-wrap:wrap;gap:5px;}
+        .kw-chip{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-weight:500;}
+        .score-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+        .score-label{font-size:11px;color:var(--text2);width:80px;}
+        .score-bar{flex:1;height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+        .score-fill{height:100%;border-radius:3px;}
+        .score-val{font-size:11px;font-family:var(--fm);color:var(--text3);min-width:28px;text-align:right;}
+        .page{border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 24px rgba(0,0,0,.07);background:var(--surface);}
+        .body{padding:28px 24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+        .panel{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:20px;}
+        .panel-title{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px;}
+        .drop-zone{border:2px dashed var(--border);border-radius:10px;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:var(--surface);transition:border-color .15s;}
+        .drop-zone:hover{border-color:var(--accent);}
+        .drop-icon{width:40px;height:40px;background:var(--accent-soft);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+        .drop-text{font-size:13px;color:var(--text2);text-align:center;}
+        .drop-hint{font-size:11px;color:var(--text3);text-align:center;}
+        .selected-file{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-top:12px;}
+        .file-type-badge{width:36px;height:36px;background:#FCECEA;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#C0392B;font-family:var(--fm);}
+        .file-info{flex:1;}
+        .file-name{font-size:12px;font-weight:500;color:var(--text1);}
+        .file-size{font-size:11px;color:var(--text3);}
+        .format-select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface);color:var(--text1);font-family:var(--ff);outline:none;cursor:pointer;margin-top:6px;}
+        .option-group{margin-bottom:14px;}
+        .option-label{font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500;}
+        .option-chips{display:flex;gap:6px;flex-wrap:wrap;}
+        .fmt-chip{padding:6px 13px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;font-family:var(--fm);}
+        .fmt-chip.selected{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+        .convert-btn{width:100%;padding:12px;border-radius:9px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;border:none;cursor:pointer;font-family:var(--ff);margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;}
+        .warnings{margin-top:14px;}
+        .warning-item{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:#FDF3DC;border-radius:7px;margin-bottom:6px;font-size:11px;color:#8C5A00;}
+        .warn-icon{flex-shrink:0;margin-top:1px;}
+        .status-panel{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:20px;grid-column:1/-1;}
+        .status-title{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px;}
+        .status-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border-radius:9px;border:1px solid var(--border);margin-bottom:8px;}
+        .status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+        .dot-success{background:#1A7A4A;}
+        .dot-progress{background:#2D5BE3;}
+        .dot-wait{background:#9C9A92;}
+        .status-text{flex:1;font-size:12px;color:var(--text2);}
+        .status-text strong{color:var(--text1);font-weight:500;}
+        .status-badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;}
+        .badge-success{background:#E6F4EC;color:#1A7A4A;}
+        .badge-progress{background:#EBF0FD;color:#2D5BE3;}
+        .badge-wait{background:#F1EFE8;color:#9C9A92;}
+        .progress-bar{height:3px;background:var(--border);border-radius:2px;margin-top:6px;overflow:hidden;}
+        .progress-fill{height:100%;background:var(--accent);border-radius:2px;width:65%;}
+        .tab-content{display:none;}
+        .tab-content.active{display:block;}
+        .upload-form{display:none;}
+        .upload-form.active{display:block;}
+        .progress-container{display:none;margin-top:12px;}
+        .progress-container.active{display:block;}
+        .progress-wrapper{background:var(--bg);border-radius:8px;padding:12px;margin-bottom:8px;}
+        .progress-label{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text2);}
+        .progress-track{width:100%;height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+        .progress-bar{height:100%;background:linear-gradient(90deg, #2D5BE3, #1F4AD3);border-radius:4px;width:0%;transition:width 0.3s ease;}
+        .status-message{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:7px;font-size:12px;margin-top:8px;}
+        .status-success{background:#E6F4EC;color:#1A7A4A;border:1px solid #C8E6C9;}
+        .status-error{background:#FCECEA;color:#C0392B;border:1px solid #FFCDD2;}
+        .status-info{background:#EBF0FD;color:#2D5BE3;border:1px solid #BBDEFB;}
+        .status-icon{font-size:14px;}
+        .spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;}
+        @keyframes spin{to{transform:rotate(360deg);}}
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-mark">
+                    <svg viewBox="0 0 16 16"><path d="M3 3h4v4H3z"/><path d="M9 3h4v4H9z"/><path d="M3 9h4v4H3z"/><rect x="10" y="10" width="2" height="4" rx="1"/><rect x="10" y="10" width="4" height="2" rx="1"/></svg>
+                </div>
+                <div class="logo-name">SDMACS<span>Smart Doc System</span></div>
+            </div>
+            <div class="sidebar-nav">
+                <div class="nav-section">Workspace</div>
+                <div class="nav-item active" data-tab="dashboard">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-tab="library">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4h10M3 8h10M3 12h6"/></svg>
+                    My Documents
+                </div>
+                <div class="nav-item" data-tab="viewer">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3h10v10H3z"/><path d="M6 6h4M6 9h4"/></svg>
+                    Viewer
+                </div>
+                <div class="nav-item" data-tab="convert">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h8M9 5l3 3-3 3"/></svg>
+                    Convert
+                </div>
+                <div class="nav-section" style="margin-top:10px;">Tools</div>
+                <div class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4"/><path d="M11 11l2 2"/></svg>
+                    Search
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13 6L8 2 3 6v8h4v-4h2v4h4V6z"/></svg>
+                    Analytics
+                </div>
+                <div class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5" cy="5" r="2"/><circle cx="11" cy="5" r="2"/><circle cx="8" cy="11" r="2"/><path d="M7 5h-2M9 5h2M8 9V7"/></svg>
+                    Tags
+                </div>
+            </div>
+            <div class="sidebar-storage">
+                <div class="storage-label"><span>Storage</span><span>3.1 / 5 GB</span></div>
+                <div class="storage-bar"><div class="storage-fill"></div></div>
+            </div>
+        </div>
+        <div class="main">
+            <div class="topbar">
+                <div class="topbar-title">Dashboard</div>
+                <div class="search-box">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#9C9A92" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4"/><path d="M11 11l2 2"/></svg>
+                    <input placeholder="Search documents…" value="" id="search-input"/>
+                </div>
+                <button class="btn btn-ghost" onclick="showUpload()">Upload</button>
+                <button class="btn btn-primary">+ New</button>
+            </div>
+            <div class="content">
+                <div class="upload-form" id="upload-form">
+                    <form id="uploadForm" enctype="multipart/form-data">
+                        <input type="file" name="file" id="file-input" accept=".pdf,.docx,.txt,.xlsx" style="display:none;">
+                        <div class="drop-zone" onclick="document.getElementById('file-input').click()">
+                            <div class="drop-icon">
+                                <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#2D5BE3" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v8M4 10l4 4 4-4"/><path d="M2 14h12"/></svg>
+                            </div>
+                            <div class="drop-text">Drop file or click to browse</div>
+                            <div class="drop-hint">PDF, DOCX, TXT, XLSX · Max 50MB</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top:10px;" id="upload-btn">Upload</button>
+                        <div class="progress-container" id="upload-progress">
+                            <div class="progress-wrapper">
+                                <div class="progress-label">
+                                    <span id="upload-filename">Uploading...</span>
+                                    <span id="upload-percent">0%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-bar" id="upload-bar"></div>
+                                </div>
+                            </div>
+                            <div id="upload-status"></div>
+                        </div>
+                    </form>
+                </div>
+                <div id="dashboard" class="tab-content active">
+                    <div class="stats-row">
+                        <div class="stat-card"><div class="stat-num" id="total-docs">0</div><div class="stat-label">Total Documents</div></div>
+                        <div class="stat-card"><div class="stat-num" id="conversions">0</div><div class="stat-label">Conversions Done</div></div>
+                        <div class="stat-card"><div class="stat-num" id="searches">0</div><div class="stat-label">Searches Run</div></div>
+                        <div class="stat-card"><div class="stat-num">3.1<span style="font-size:13px;font-weight:400;color:var(--text3)">GB</span></div><div class="stat-label">Storage Used</div></div>
+                    </div>
+                    <div class="section-header"><h2>Quick Actions</h2></div>
+                    <div class="quick-actions">
+                        <div class="qa-btn" onclick="switchTab('convert')"><div class="qa-icon" style="background:#EBF0FD;font-size:16px;">⇄</div><div><div class="qa-label">Convert Document</div><div class="qa-desc">PDF, DOCX, TXT, and more</div></div></div>
+                        <div class="qa-btn" onclick="switchTab('viewer')"><div class="qa-icon" style="background:#E6F4EC;font-size:16px;">✦</div><div><div class="qa-label">Analyse Document</div><div class="qa-desc">Summarize, extract keywords</div></div></div>
+                        <div class="qa-btn" onclick="switchTab('viewer')"><div class="qa-icon" style="background:#FDF0E6;font-size:16px;">◎</div><div><div class="qa-label">View Document</div><div class="qa-desc">Open any file format</div></div></div>
+                        <div class="qa-btn"><div class="qa-icon" style="background:#F0EBF8;font-size:16px;">⊞</div><div><div class="qa-label">Manage Tags</div><div class="qa-desc">Organise your library</div></div></div>
+                    </div>
+                    <div class="section-header"><h2>Recent Documents</h2><span style="font-size:12px;color:var(--accent);cursor:pointer;" onclick="switchTab('library')">View all →</span></div>
+                    <div class="doc-grid" id="recent-docs"></div>
+                    <div class="section-header"><h2>Recent Activity</h2></div>
+                    <div class="activity-list" id="activity-list"></div>
+                </div>
+                <div id="library" class="tab-content">
+                    <div class="filters-row">
+                        <span class="filter-label">Type</span>
+                        <div class="chip-group">
+                            <span class="chip active">All</span>
+                            <span class="chip">PDF</span>
+                            <span class="chip">DOCX</span>
+                            <span class="chip">TXT</span>
+                            <span class="chip">XLSX</span>
+                        </div>
+                        <div class="divider"></div>
+                        <span class="filter-label">Tags</span>
+                        <div class="chip-group">
+                            <span class="chip active">All tags</span>
+                            <span class="chip">Research</span>
+                            <span class="chip">Draft</span>
+                            <span class="chip">Academic</span>
+                        </div>
+                        <div class="divider"></div>
+                        <select><option>Sort: Modified</option><option>Sort: Name</option><option>Sort: Size</option></select>
+                    </div>
+                    <div class="body">
+                        <div class="grid" id="doc-list"></div>
+                    </div>
+                </div>
+                <div id="viewer" class="tab-content">
+                    <div class="viewer">
+                        <div class="viewer-topbar">
+                            <button class="action-btn" onclick="switchTab('library')">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 4L6 8l4 4"/></svg>
+                                Back
+                            </button>
+                            <div class="file-badge" id="file-badge">
+                                <span class="file-badge-type">PDF</span>
+                                <span class="file-badge-name">Select a document</span>
+                            </div>
+                            <div class="viewer-actions">
+                                <div class="zoom-ctrl">
+                                    <div class="zoom-btn">−</div>
+                                    <span class="zoom-val">100%</span>
+                                    <div class="zoom-btn">+</div>
+                                </div>
+                                <button class="action-btn" id="download-btn">
+                                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v8M4 10l4 4 4-4"/><path d="M2 14h12"/></svg>
+                                    Download
+                                </button>
+                                <button class="action-btn convert" onclick="switchTab('convert')">
+                                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h8M9 5l3 3-3 3"/></svg>
+                                    Convert
+                                </button>
+                            </div>
+                        </div>
+                        <div class="viewer-body">
+                            <div class="doc-area" id="doc-area">
+                                <p style="text-align:center;color:var(--text3);padding:40px;">Select a document from the library to view.</p>
+                            </div>
+                            <div class="analysis-panel">
+                                <div class="panel-tabs">
+                                    <div class="p-tab active" onclick="showAnalysis('analysis')">Analysis</div>
+                                    <div class="p-tab" onclick="showAnalysis('metadata')">Metadata</div>
+                                    <div class="p-tab" onclick="showAnalysis('tags')">Tags</div>
+                                </div>
+                                <div class="panel-body" id="analysis-content">
+                                    <div class="panel-section">
+                                        <h4>Metadata</h4>
+                                        <div class="meta-row"><span class="meta-key">Author</span><span class="meta-val">-</span></div>
+                                        <div class="meta-row"><span class="meta-key">Pages</span><span class="meta-val">-</span></div>
+                                        <div class="meta-row"><span class="meta-key">Size</span><span class="meta-val">-</span></div>
+                                    </div>
+                                    <div class="panel-section">
+                                        <h4>Summary</h4>
+                                        <div class="summary-box">-</div>
+                                    </div>
+                                    <div class="panel-section">
+                                        <h4>Keywords</h4>
+                                        <div class="keywords-list">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="convert" class="tab-content">
+                    <div class="page">
+                        <div class="topbar">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--text3)" stroke-width="1.5" stroke-linecap="round"><path d="M4 8h8M9 5l3 3-3 3"/></svg>
+                            <span class="topbar-title">Document Conversion</span>
+                            <span style="font-size:12px;color:var(--text3);margin-left:4px;">— convert between formats instantly</span>
+                        </div>
+                        <div class="body">
+                            <div class="panel">
+                                <div class="panel-title">Source Document</div>
+                                <select id="source-doc" class="format-select">
+                                    <option>Select a document</option>
+                                </select>
+                            </div>
+                            <div class="panel">
+                                <div class="panel-title">Target Format &amp; Options</div>
+                                <div class="option-group">
+                                    <div class="option-label">Convert to</div>
+                                    <div class="option-chips">
+                                        <span class="fmt-chip selected" data-format="docx">DOCX</span>
+                                        <span class="fmt-chip" data-format="txt">TXT</span>
+                                        <span class="fmt-chip" data-format="html">HTML</span>
+                                        <span class="fmt-chip" data-format="md">MD</span>
+                                    </div>
+                                </div>
+                                <button class="convert-btn" id="convert-btn" onclick="convertDocument()">
+                                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h8M9 5l3 3-3 3"/></svg>
+                                    Convert Now
+                                </button>
+                                <div class="progress-container" id="convert-progress">
+                                    <div class="progress-wrapper">
+                                        <div class="progress-label">
+                                            <span id="convert-status-text">Converting...</span>
+                                            <span id="convert-time"></span>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-bar" id="convert-bar"></div>
+                                        </div>
+                                    </div>
+                                    <div id="convert-status"></div>
+                                </div>
+                            </div>
+                            <div class="status-panel">
+                                <div class="status-title">Recent Conversions</div>
+                                <div id="conversion-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentTab = 'dashboard';
+        let documents = [];
+        let currentDoc = null;
+        let conversions = 0;
+        let searches = 0;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const navItem = document.querySelector(`[data-tab="${tab}"]`);
+            if (navItem) navItem.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            const tabContent = document.getElementById(tab);
+            if (tabContent) tabContent.classList.add('active');
+            const topbarTitle = document.querySelector('.topbar-title');
+            if (topbarTitle && navItem) topbarTitle.textContent = navItem.textContent.trim();
+            currentTab = tab;
+            if (tab === 'library') loadDocuments();
+            if (tab === 'convert') loadSourceDocs();
+        }
+
+        function showUpload() {
+            const form = document.getElementById('upload-form');
+            form.classList.toggle('active');
+        }
+
+        function showAnalysis(tab) {
+            // Toggle between analysis tabs (for future enhancement)
+            console.log('Showing analysis tab:', tab);
+        }
+
+        function loadDocuments() {
+            fetch('/documents')
+                .then(response => response.json())
+                .then(data => {
+                    documents = data;
+                    updateDashboard();
+                    updateLibrary();
+                })
+                .catch(err => console.error('Error loading documents:', err));
+        }
+
+        function updateDashboard() {
+            document.getElementById('total-docs').textContent = documents.length;
+            document.getElementById('conversions').textContent = conversions;
+            document.getElementById('searches').textContent = searches;
+            const recentDocs = documents.slice(-3).reverse();
+            const grid = document.getElementById('recent-docs');
+            if (grid) {
+                grid.innerHTML = recentDocs.map(doc => `
+                    <div class="doc-card" onclick="viewDocument('${doc.id}')">
+                        <div class="doc-card-top">
+                            <div class="file-icon icon-${doc.file_type}">${doc.file_type.toUpperCase()}</div>
+                            <div class="doc-menu"><div class="dot"/><div class="dot"/><div class="dot"/></div>
+                        </div>
+                        <div class="doc-name" title="${doc.filename}">${doc.filename}</div>
+                        <div class="doc-meta">${(doc.file_size / 1024 / 1024).toFixed(2)} MB</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateLibrary() {
+            const grid = document.getElementById('doc-list');
+            if (grid) {
+                grid.innerHTML = documents.map(doc => `
+                    <div class="doc-card" onclick="viewDocument('${doc.id}')">
+                        <div class="doc-thumb thumb-${doc.file_type}">${doc.file_type.toUpperCase()}</div>
+                        <div class="doc-body">
+                            <div class="doc-name" title="${doc.filename}">${doc.filename}</div>
+                            <div class="doc-size">${(doc.file_size / 1024 / 1024).toFixed(2)} MB</div>
+                        </div>
+                        <div class="doc-footer">
+                            <div class="doc-actions">
+                                <div class="icon-btn" onclick="event.stopPropagation(); downloadDocument('${doc.id}')" title="Download">
+                                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v8M4 10l4 4 4-4"/><path d="M2 14h12"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadSourceDocs() {
+            const select = document.getElementById('source-doc');
+            if (select) {
+                select.innerHTML = '<option value="">Select a document</option>' + documents.map(doc => `<option value="${doc.id}">${doc.filename}</option>`).join('');
+            }
+        }
+
+        function viewDocument(docId) {
+            currentDoc = documents.find(d => d.id === docId);
+            if (currentDoc) {
+                switchTab('viewer');
+                const badgeName = document.querySelector('.file-badge-name');
+                const badgeType = document.querySelector('.file-badge-type');
+                if (badgeName) badgeName.textContent = currentDoc.filename;
+                if (badgeType) badgeType.textContent = currentDoc.file_type.toUpperCase();
+                
+                const downloadBtn = document.getElementById('download-btn');
+                if (downloadBtn) downloadBtn.onclick = () => downloadDocument(docId);
+                
+                // Load document content
+                fetch(`/view/${docId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const docArea = document.querySelector('.doc-area');
+                        if (docArea) {
+                            docArea.innerHTML = `
+                                <div class="doc-page">
+                                    <div class="page-content-lines">
+                                        ${(data.content || 'No content available').split('\n').slice(0, 10).map((line, i) => 
+                                            `<div style="font-size:12px;color:#000;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;margin-bottom:8px;">${escapeHtml(line)}</div>`
+                                        ).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(err => console.error('Error loading view:', err));
+                
+                // Load analysis
+                fetch(`/analyze/${docId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const analysisPanel = document.getElementById('analysis-content');
+                        if (analysisPanel) {
+                            analysisPanel.innerHTML = `
+                                <div class="panel-section">
+                                    <h4>Metadata</h4>
+                                    <div class="meta-row"><span class="meta-key">Pages</span><span class="meta-val">${data.metadata.pages || 1}</span></div>
+                                    <div class="meta-row"><span class="meta-key">Size</span><span class="meta-val">${(data.metadata.size / 1024 / 1024).toFixed(2)} MB</span></div>
+                                    <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${data.metadata.type.toUpperCase()}</span></div>
+                                </div>
+                                <div class="panel-section">
+                                    <h4>Summary</h4>
+                                    <div class="summary-box">${data.summary || 'No summary available'}</div>
+                                </div>
+                                <div class="panel-section">
+                                    <h4>Keywords</h4>
+                                    <div class="keywords-list">${(data.keywords || []).map(kw => `<span class="kw-chip">${escapeHtml(kw)}</span>`).join('')}</div>
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(err => console.error('Error loading analysis:', err));
+            }
+        }
+
+        function downloadDocument(docId) {
+            window.location.href = `/download/${docId}`;
+        }
+
+        function convertDocument() {
+            const sourceId = document.getElementById('source-doc').value;
+            const selectedChip = document.querySelector('.fmt-chip.selected');
+            const targetFormat = selectedChip ? selectedChip.dataset.format : '';
+            
+            if (!sourceId) {
+                alert('Please select a document to convert');
+                return;
+            }
+            if (!targetFormat) {
+                alert('Please select a target format');
+                return;
+            }
+            
+            // Show progress bar
+            const progressContainer = document.getElementById('convert-progress');
+            const progressBar = document.getElementById('convert-bar');
+            const progressStatus = document.getElementById('convert-status-text');
+            const convertBtn = document.getElementById('convert-btn');
+            const statusDiv = document.getElementById('convert-status');
+            
+            progressContainer.classList.add('active');
+            convertBtn.disabled = true;
+            progressStatus.textContent = 'Converting to ' + targetFormat.toUpperCase() + '...';
+            statusDiv.innerHTML = '';
+            
+            // Simulate progress animation
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 30;
+                if (progress > 90) progress = 90;
+                progressBar.style.width = progress + '%';
+            }, 200);
+            
+            fetch('/convert/' + sourceId, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({target_format: targetFormat})
+            })
+            .then(response => response.json())
+            .then(data => {
+                clearInterval(progressInterval);
+                progressBar.style.width = '100%';
+                
+                if (data.doc) {
+                    documents.push(data.doc);
+                    conversions++;
+                    updateDashboard();
+                    progressStatus.textContent = 'Conversion complete!';
+                    statusDiv.innerHTML = '<div class="status-message status-success"><span class="status-icon">✓</span><span>' + data.doc.filename + ' ready</span></div>';
+                    
+                    const convList = document.getElementById('conversion-list');
+                    if (convList) {
+                        convList.innerHTML = `<div class="status-item"><div class="status-dot dot-success"></div><div class="status-text"><strong>${data.doc.filename}</strong><br>Converted to ${targetFormat.toUpperCase()}</div><span class="status-badge badge-success">Complete</span></div>` + convList.innerHTML;
+                    }
+                    
+                    setTimeout(() => {
+                        progressContainer.classList.remove('active');
+                        convertBtn.disabled = false;
+                        progressBar.style.width = '0%';
+                    }, 2000);
+                } else {
+                    clearInterval(progressInterval);
+                    progressStatus.textContent = 'Conversion failed';
+                    statusDiv.innerHTML = '<div class="status-message status-error"><span class="status-icon">✗</span><span>' + (data.error || 'Unknown error') + '</span></div>';
+                    convertBtn.disabled = false;
+                }
+            })
+            .catch(err => {
+                clearInterval(progressInterval);
+                console.error('Conversion error:', err);
+                progressStatus.textContent = 'Conversion failed';
+                statusDiv.innerHTML = '<div class="status-message status-error"><span class="status-icon">✗</span><span>Check console for details</span></div>';
+                convertBtn.disabled = false;
+            });
+        }
+
+        function escapeHtml(text) {
+            const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // ============ EVENT LISTENERS ============
+
+        // Navigation items click handler
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers to all nav items with data-tab
+            document.querySelectorAll('[data-tab]').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    const tab = this.getAttribute('data-tab');
+                    if (tab) switchTab(tab);
+                });
+            });
+
+            // Add click handlers to Tools section items
+            const navItems = document.querySelectorAll('.sidebar-nav .nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const text = this.textContent.trim();
+                    if (text === 'Search') {
+                        switchTab('library');
+                        document.querySelector('.search-box input').focus();
+                    } else if (text === 'Analytics') {
+                        alert('Analytics module coming soon!');
+                    } else if (text === 'Tags') {
+                        alert('Tags management coming soon!');
+                    }
+                });
+            });
+
+            // Format chip selection
+            document.querySelectorAll('.fmt-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    document.querySelectorAll('.fmt-chip').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // Set default format chip
+            const firstChip = document.querySelector('.fmt-chip');
+            if (firstChip) firstChip.classList.add('selected');
+
+            // Upload form with progress tracking
+            const uploadForm = document.getElementById('uploadForm');
+            if (uploadForm) {
+                uploadForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const fileInput = document.getElementById('file-input');
+                    if (!fileInput.files.length) {
+                        alert('Please select a file');
+                        return;
+                    }
+
+                    const file = fileInput.files[0];
+                    const formData = new FormData(this);
+                    
+                    // Show progress bar
+                    const progressContainer = document.getElementById('upload-progress');
+                    const progressBar = document.getElementById('upload-bar');
+                    const progressPercent = document.getElementById('upload-percent');
+                    const progressFilename = document.getElementById('upload-filename');
+                    const progressStatus = document.getElementById('upload-status');
+                    const uploadBtn = document.getElementById('upload-btn');
+                    
+                    progressContainer.classList.add('active');
+                    progressFilename.textContent = file.name;
+                    uploadBtn.disabled = true;
+                    
+                    // Use XMLHttpRequest for progress tracking
+                    const xhr = new XMLHttpRequest();
+                    
+                    xhr.upload.addEventListener('progress', function(e) {
+                        if (e.lengthComputable) {
+                            const percentComplete = (e.loaded / e.total) * 100;
+                            progressBar.style.width = percentComplete + '%';
+                            progressPercent.textContent = Math.round(percentComplete) + '%';
+                        }
+                    });
+                    
+                    xhr.addEventListener('load', function() {
+                        if (xhr.status === 200) {
+                            const data = JSON.parse(xhr.responseText);
+                            if (data.doc) {
+                                progressBar.style.width = '100%';
+                                progressPercent.textContent = '100%';
+                                progressStatus.innerHTML = '<div class="status-message status-success"><span class="status-icon">✓</span><span>Upload successful: ' + data.doc.filename + '</span></div>';
+                                documents.push(data.doc);
+                                loadDocuments();
+                                setTimeout(() => {
+                                    progressContainer.classList.remove('active');
+                                    fileInput.value = '';
+                                    uploadBtn.disabled = false;
+                                    progressStatus.innerHTML = '';
+                                    showUpload();
+                                }, 2000);
+                            }
+                        }
+                    });
+                    
+                    xhr.addEventListener('error', function() {
+                        progressStatus.innerHTML = '<div class="status-message status-error"><span class="status-icon">✗</span><span>Upload failed</span></div>';
+                        uploadBtn.disabled = false;
+                    });
+                    
+                    xhr.open('POST', '/upload');
+                    xhr.send(formData);
+                });
+            }
+
+            // Search functionality
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const query = this.value.trim();
+                    if (query.length > 2) {
+                        searches++;
+                        document.getElementById('searches').textContent = searches;
+                        fetch('/search?q=' + encodeURIComponent(query))
+                            .then(response => response.json())
+                            .then(results => {
+                                if (results.length > 0) {
+                                    console.log('Search results:', results);
+                                    const resultsList = results.map(r => 
+                                        `<div class="activity-item"><div class="activity-dot dot-blue"/><div class="activity-text"><strong>${escapeHtml(r.filename)}</strong><br><small>${escapeHtml(r.snippet)}</small></div></div>`
+                                    ).join('');
+                                    const activityList = document.getElementById('activity-list');
+                                    if (activityList) {
+                                        activityList.innerHTML = resultsList + activityList.innerHTML;
+                                    }
+                                }
+                            })
+                            .catch(err => console.error('Search error:', err));
+                    }
+                });
+            }
+
+            // Initialize data
+            loadDocuments();
+        });
+    </script>
+</body>
+</html>
